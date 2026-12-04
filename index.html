@@ -64,6 +64,38 @@ const UNITS = ['g', 'ml', 'stuk', 'blik', 'el', 'tl', 'bosje', 'teen', 'pak', 'f
 // Per dag: kookdag met recept, restjes (recipe: null) of bij de grootouders (out: true)
 // Recepten komen uit de voorraad van het gezin; de app start zonder voorbeeldrecepten
 const RECIPES = {
+  makreelpasta: {
+    name: 'Penne met makreel in tomatensaus', type: 'Vis', keuken: 'Italiaans', base: 4,
+    kind: 'Makreel uit blik smaakt mild in tomatensaus. De groentemix verdwijnt in de saus.',
+    ingr: [
+      ['Pasta', 400, 'g', 'Droogwaren'], ['Makreel', 2, 'blik', 'Conserven'],
+      ['Uien', 100, 'g', 'Groente & fruit'], ['Groentenmix', 300, 'g', 'Diepvries'],
+      ['Passata', 1, 'pak', 'Conserven']
+    ],
+    steps: [
+      'Bak de uien zacht in een pan.',
+      'Voeg de groentemix toe en bak 5 minuten mee.',
+      'Giet de passata erbij en laat 10 minuten sudderen. Pureer de saus met een staafmixer.',
+      'Voeg de makreel met de saus uit het blik toe en laat 3 minuten warm worden.',
+      'Kook de penne al dente en serveer.'
+    ]
+  },
+  chili: {
+    name: 'Chili con carne met bonen en rijst', type: 'Vlees', keuken: 'Mexicaans', base: 4,
+    kind: 'Mild gehouden. De groentemix en de tomatenstukjes zitten in de saus.',
+    ingr: [
+      ['Gehakt', 500, 'g', 'Vlees & vis'], ['Bonen', 2, 'blik', 'Conserven'],
+      ['Tomatenstukjes', 2, 'blik', 'Conserven'], ['Rijst', 300, 'g', 'Droogwaren'],
+      ['Groentenmix', 300, 'g', 'Diepvries'], ['Uien', 100, 'g', 'Groente & fruit']
+    ],
+    steps: [
+      'Kook de rijst volgens de verpakking.',
+      'Bak de uien en het gehakt rul in een pan.',
+      'Voeg de groentemix en de tomatenstukjes toe en laat 20 minuten sudderen.',
+      'Voeg de bonen toe en laat nog 5 minuten meekoken.',
+      'Serveer de chili met de rijst.'
+    ]
+  },
   stoofvlees: {
     name: 'Stoofvlees met puree en verborgen wortel', type: 'Vlees', keuken: 'Belgisch', base: 4,
     kind: 'De wortelpuree zit door de aardappelpuree. Kinderen eten gewoon puree.',
