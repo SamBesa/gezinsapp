@@ -594,16 +594,16 @@ function dayCard(d, i) {
     Object.entries(RECIPES).map(([k, r]) => `<option value="${k}" ${d.recipe === k ? 'selected' : ''}>${esc(r.name)}${rating(k) ? ` (${fmtAmt(rating(k))}★)` : ''}</option>`).join('');
   const select = `<select class="grow" data-act="recipe" data-i="${i}">${opts}</select>`;
   if (d.out) {
-    return `<div class="card"><div class="row"><b style="min-width:90px">${DAYS[i]}</b>${select}</div>
+    return `<div class="card"><div class="row"><b style="min-width:90px">${d.day || DAYS[i]}</b>${select}</div>
       <p class="muted">Eten bij de grootouders, samen met de familie. Er wordt niet gekookt.</p></div>`;
   }
   if (!d.recipe) {
-    return `<div class="card"><div class="row"><b style="min-width:90px">${DAYS[i]}</b>${select}</div></div>`;
+    return `<div class="card"><div class="row"><b style="min-width:90px">${d.day || DAYS[i]}</b>${select}</div></div>`;
   }
   const r = RECIPES[d.recipe];
   return `<div class="card">
     <div class="row">
-      <b style="min-width:90px">${DAYS[i]}</b>
+      <b style="min-width:90px">${d.day || DAYS[i]}</b>
       <span class="tag">${r.type}</span><span class="tag">${r.keuken}</span>
       ${d.cooked ? '<span class="tag ok">gekookt ✓</span>' : ''}
     </div>
