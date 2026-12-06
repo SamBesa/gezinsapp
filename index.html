@@ -1,5 +1,11 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ons Gezin">
 <title>Ons Gezin</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <style>
 :root{--bg:#f7f5f0;--card:#fff;--ink:#222;--muted:#6b6b6b;--accent:#2f7d5b;--warn:#c4572b;--line:#e4e0d6;color-scheme:light}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1b1d1c;--card:#252827;--ink:#eee;--muted:#a3a3a3;--accent:#5fbf93;--warn:#f08a5d;--line:#353a38;color-scheme:dark}}
@@ -38,6 +44,23 @@ footer{margin-top:30px;display:flex;gap:8px;flex-wrap:wrap;font-size:13px;align-
 .star .fill{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--accent);pointer-events:none}
 .star .half{position:absolute;top:0;bottom:0;left:0;width:50%;z-index:1;cursor:pointer}
 .star .half.r{left:50%}
+/* Telefoon: grotere knoppen, velden en tekst */
+@media (max-width:600px){
+  body{font-size:17px}
+  header h1{font-size:22px}
+  nav{flex-wrap:wrap;overflow-x:visible}
+  nav button{flex:1 1 30%;font-size:16px;padding:12px 6px}
+  button{min-height:44px;padding:10px 14px;font-size:16px}
+  input,select{min-height:44px;font-size:16px;padding:10px}
+  .qty{width:84px}
+  .row{gap:10px}
+  .card{padding:14px}
+  .item{padding:10px 0}
+  .muted{font-size:14px}
+  .star{width:1.1em}
+  .stars{font-size:26px}
+  .star .half{min-height:36px}
+}
 </style>
 <header><h1>Ons Gezin</h1></header>
 <nav>
