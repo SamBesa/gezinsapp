@@ -464,7 +464,8 @@ function setRecipe(i, val) {
   const d = state.plan[i];
   if (d.cooked) undo(d);
   d.out = val === 'out';
-  d.recipe = val && !d.out ? val : null;
+  d.resto = val === 'resto';
+  d.recipe = val && !d.out && !d.resto ? val : null;
   if (d.recipe && !d.portions) d.portions = 4;
   save();
 }
@@ -632,8 +633,13 @@ function viewList() {
 function dayCard(d, i) {
   const opts = `<option value="">— Restjes van de dag ervoor —</option>` +
     `<option value="out" ${d.out ? 'selected' : ''}>Bij de grootouders</option>` +
+    `<option value="resto" ${d.resto ? 'selected' : ''}>Eten in restaurant</option>` +
     Object.entries(RECIPES).map(([k, r]) => `<option value="${k}" ${d.recipe === k ? 'selected' : ''}>${esc(r.name)}${rating(k) ? ` (${fmtAmt(rating(k))}★)` : ''}</option>`).join('');
   const select = `<select class="grow" data-act="recipe" data-i="${i}">${opts}</select>`;
+  if (d.resto) {
+    return `<div class="card"><div class="row"><b style="min-width:90px">${d.day || DAYS[i]}</b>${select}</div>
+      <p class="muted">Eten in een restaurant. Er wordt niet gekookt.</p></div>`;
+  }
   if (d.out) {
     return `<div class="card"><div class="row"><b style="min-width:90px">${d.day || DAYS[i]}</b>${select}</div>
       <p class="muted">Eten bij de grootouders, samen met de familie. Er wordt niet gekookt.</p></div>`;
