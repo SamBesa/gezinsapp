@@ -253,6 +253,7 @@ function normalize(s) {
     suggestions: s.suggestions || [],
     library: s.library || {},
     history: s.history || [],
+    hidden: s.hidden || [],
     plan: (s.plan || DEFAULT_PLAN).map(d => ({ cooked: false, used: [], ...d, recipe: RECIPES[d.recipe] ? d.recipe : null }))
   };
 }
@@ -726,7 +727,7 @@ function lastWeekRecipes() {
 function viewPool() {
   const avoid = lastWeekRecipes();
   const days = state.plan.map((d, i) => `<option value="${i}">${esc(d.day || DAYS[i])}</option>`).join('');
-  const items = Object.entries(RECIPES).map(([key, r]) => ({ key, r, rt: rating(key), blocked: avoid.includes(key) }))
+  const items = Object.entries(RECIPES).filter(([key]) => !(state.hidden || []).includes(key)).map(([key, r]) => ({ key, r, rt: rating(key), blocked: avoid.includes(key) }))
     .sort((a, b) => a.blocked - b.blocked || b.rt - a.rt || a.r.name.localeCompare(b.r.name, 'nl'));
   return `<h2>Gerechten om uit te kiezen</h2>` + items.map(({ key, r, rt, blocked }) => `
     <div class="card">
@@ -736,8 +737,16 @@ function viewPool() {
         <select id="pool-${key}">${days}</select>
         <button data-act="poolSet" data-key="${key}" ${blocked ? 'disabled' : ''}>Zet op deze dag</button>
         ${blocked ? '<span class="muted">Vorige week gehad</span>' : ''}
+        <button class="small" data-act="hide" data-key="${key}">Verberg</button>
       </div>
-    </div>`).join('');
+    </div>`).join('') + viewHidden();
+}
+
+// Verborgen gerechten, met de mogelijkheid om ze terug te zetten
+function viewHidden() {
+  const hidden = state.hidden || [];
+  if (!hidden.length) return '';
+  return `<p class="muted">Verborgen: ${hidden.map(k => `<button class="small" data-act="unhide" data-key="${k}">${esc(RECIPES[k] ? RECIPES[k].name : k)} ✕</button>`).join(' ')}</p>`;
 }
 
 function newWeek() {
@@ -814,6 +823,8 @@ document.addEventListener('click', e => {
     case 'basics': return addBasics();
     case 'rate': return setRating(t.dataset.key, Number(t.dataset.val));
     case 'newWeek': return newWeek();
+    case 'hide': state.hidden = [...(state.hidden || []), t.dataset.key]; return save();
+    case 'unhide': state.hidden = (state.hidden || []).filter(k => k !== t.dataset.key); return save();
     case 'poolSet': return setRecipe(Number(document.getElementById('pool-' + t.dataset.key).value), t.dataset.key);
     case 'unrate': delete state.ratings[t.dataset.key]; return save();
     case 'addSug': {
