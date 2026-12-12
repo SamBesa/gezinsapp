@@ -85,9 +85,17 @@ const CATS = ['Groente & fruit','Vlees & vis','Zuivel & eieren','Droogwaren','Co
 const UNITS = ['g', 'ml', 'stuk', 'blik', 'el', 'tl', 'bosje', 'teen', 'pak', 'fles', 'zak'];
 
 // ingrediënt: [naam, hoeveelheid voor base personen, eenheid, categorie]
+// Alle gerechten: de ingebouwde en de bibliotheek in de gedeelde gegevens
+let RECIPES = {};
+function setLibrary(lib) {
+  RECIPES = { ...BUILTIN_RECIPES, ...(lib || {}) };
+}
+
+const WEEK_DAYS = ['Zaterdag', 'Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Vrijdag'];
+
 // Per dag: kookdag met recept, restjes (recipe: null) of bij de grootouders (out: true)
 // Recepten komen uit de voorraad van het gezin; de app start zonder voorbeeldrecepten
-const RECIPES = {
+const BUILTIN_RECIPES = {
   makreelpasta: {
     name: 'Penne met makreel in tomatensaus', type: 'Vis', keuken: 'Italiaans', base: 4,
     kind: 'Makreel uit blik smaakt mild in tomatensaus. De groentemix verdwijnt in de saus.',
@@ -225,20 +233,26 @@ function seed() {
     list: [],
     ratings: {},
     suggestions: [],
+    library: {},
+    history: [],
     plan: DEFAULT_PLAN.map(d => ({ ...d, cooked: false, used: [] }))
   };
   restockAll();
+  setLibrary({});
   return state;
 }
 
 // Zorgt dat een opgeslagen of gedeelde toestand altijd de juiste vorm heeft
 function normalize(s) {
-  s = JSON.parse(JSON.stringify(s)); // gedeelde gegevens zijn bevroren, dus eerst een wijzigbare kopie maken
+  s = JSON.parse(JSON.stringify(s));
+  setLibrary(s.library); // gedeelde gegevens zijn bevroren, dus eerst een wijzigbare kopie maken
   return {
     pantry: s.pantry || [],
     list: s.list || [],
     ratings: s.ratings || {},
     suggestions: s.suggestions || [],
+    library: s.library || {},
+    history: s.history || [],
     plan: (s.plan || DEFAULT_PLAN).map(d => ({ cooked: false, used: [], ...d, recipe: RECIPES[d.recipe] ? d.recipe : null }))
   };
 }
@@ -697,13 +711,46 @@ function viewKast() {
     </div>`).join('');
 }
 
+function lastWeekRecipes() {
+  const last = (state.history || []).slice(-1)[0];
+  return last ? last.recipes : [];
+}
+
+// Alle gerechten met beoordeling; gerechten van vorige week staan achteraan en zijn niet te kiezen
+function viewPool() {
+  const avoid = lastWeekRecipes();
+  const days = state.plan.map((d, i) => `<option value="${i}">${esc(d.day || DAYS[i])}</option>`).join('');
+  const items = Object.entries(RECIPES).map(([key, r]) => ({ key, r, rt: rating(key), blocked: avoid.includes(key) }))
+    .sort((a, b) => a.blocked - b.blocked || b.rt - a.rt || a.r.name.localeCompare(b.r.name, 'nl'));
+  return `<h2>Gerechten om uit te kiezen</h2>` + items.map(({ key, r, rt, blocked }) => `
+    <div class="card">
+      <div class="row"><b class="grow">${esc(r.name)}</b><span class="tag">${r.type}</span><span class="tag">${r.keuken}</span></div>
+      <div class="row">${stars(key, rt)}</div>
+      <div class="row">
+        <select id="pool-${key}">${days}</select>
+        <button data-act="poolSet" data-key="${key}" ${blocked ? 'disabled' : ''}>Zet op deze dag</button>
+        ${blocked ? '<span class="muted">Vorige week gehad</span>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+function newWeek() {
+  state.history = state.history || [];
+  state.history.push({ date: new Date().toISOString().slice(0, 10), recipes: state.plan.filter(d => d.recipe).map(d => d.recipe) });
+  state.plan = WEEK_DAYS.map(day => ({ day, recipe: null, cooked: false, used: [] }));
+  save();
+}
+
 function viewMenu() {
   return `
-    <div class="row"><button class="primary" data-act="fromMenu">Zet ontbrekende ingrediënten op de lijst</button></div>
-    <p class="muted">Per kookdag maak je het aantal porties dat je hierboven invult. De restjes eten jullie de dag erna, of ze gaan in de vriezer of mee naar het werk.
-      Gekookte ingrediënten worden van de voorraad afgetrokken.</p>
-    ${viewSuggestions()}
+    <div class="row">
+      <button class="primary" data-act="fromMenu">Zet ontbrekende ingrediënten op de lijst</button>
+      <button data-act="newWeek">Nieuwe week starten</button>
+    </div>
+    <p class="muted">Kies per dag wat je eet. Een gerecht van vorige week kun je niet kiezen, zodat jullie niet elke week hetzelfde krijgen.</p>
     ${state.plan.map(dayCard).join('')}
+    ${viewPool()}
+    ${viewSuggestions()}
     ${viewKast()}`;
 }
 
@@ -760,6 +807,8 @@ document.addEventListener('click', e => {
     case 'fromMenu': return addMenuToList();
     case 'basics': return addBasics();
     case 'rate': return setRating(t.dataset.key, Number(t.dataset.val));
+    case 'newWeek': return newWeek();
+    case 'poolSet': return setRecipe(Number(document.getElementById('pool-' + t.dataset.key).value), t.dataset.key);
     case 'unrate': delete state.ratings[t.dataset.key]; return save();
     case 'addSug': {
       const v = document.getElementById('sugText').value.trim();
